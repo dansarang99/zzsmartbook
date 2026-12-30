@@ -13,7 +13,7 @@
 - **20장 다양화 슬라이드 (`/zzsmartbook(ps)`)**: https://zzsmartbook.vercel.app/zzsmartbook(ps)
 - **Marp · StackEdit 마크다운슬라이드 (`/zzsmartbook(mds)`)**: https://zzsmartbook.vercel.app/zzsmartbook(mds)
 - **HuggingFace Space**: https://huggingface.co/spaces/zzsystems/zzsmartbook
-- **AWS CloudFront Archive**: https://www.zzarchive.kr/apps/024-zzsmartbook/
+- **AWS CloudFront Archive**: https://www.zzarchive.kr/apps/024-zzsmartbook/apps/024-zzsmartbook/
 
 ## 로컬 풀스택 엔진 실행 (`local_studio/`)
 ```powershell
