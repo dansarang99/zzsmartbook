@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>/zzsmartbook(audio) — 10~30분 가변 2인 아나운서 팟캐스트 스튜디오</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%230891b2'/><text x='32' y='43' text-anchor='middle' fill='white' font-size='26' font-weight='900'>AU</text></svg>" />
+<link rel="stylesheet" href="/shared/zz_styles.css" />
+<style>
+  .dur-panel { background: linear-gradient(135deg, rgba(37,99,235,0.14), rgba(6,182,212,0.08)); border: 1px solid rgba(56,189,248,0.35); border-radius: 13px; padding: 12px 14px; margin-bottom: 12px; }
+  .dur-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+  .dur-chip { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; cursor: pointer; border: 1px solid var(--hairline); background: rgba(9,14,28,0.88); color: var(--text-sub); }
+  .dur-chip.active { background: linear-gradient(135deg, #2563eb, #06b6d4); border-color: transparent; color: #fff; }
+  .wave-stage { background: #050a16; border: 1px solid var(--hairline-hi); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+  .bars { display: flex; align-items: flex-end; justify-content: center; gap: 4px; height: 64px; margin: 10px 0; }
+  .bar { width: 7px; border-radius: 99px; background: linear-gradient(180deg, #22d3ee, #2563eb); transition: height .12s ease; }
+  .bar.b { background: linear-gradient(180deg, #fcd34d, #f59e0b); }
+  .turn { background: rgba(9,14,28,0.85); border: 1px solid var(--hairline); border-left: 3px solid var(--cyan); border-radius: 10px; padding: 9px 11px; margin-bottom: 7px; }
+  .turn.b { border-left-color: var(--gold); }
+  .turn.playing { border-color: var(--emerald); background: rgba(16,185,129,0.12); }
+  .turn-hd { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; color: #67e8f9; margin-bottom: 4px; }
+  .turn.b .turn-hd { color: #fcd34d; }
+  .turn textarea { width: 100%; background: transparent; border: none; color: var(--text); font-size: 12.2px; resize: vertical; min-height: 44px; outline: none; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header id="zzHeader"></header>
+<div class="zz-shell">
+  <aside id="zzSidebar" class="zz-sidebar"></aside>
+  <main class="zz-main">
+    <div class="card">
+      <div class="card-head">
+        <span>🎙️ /zzsmartbook(audio) — 10~30분 가변 2인 아나운서 오디오 팟캐스트</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn btn-sm btn-emerald" onclick="exportScriptTxt()">⬇ 대본 (.txt)</button>
+          <button class="btn btn-sm" onclick="exportSrt()">⬇ 자막 (.srt)</button>
+          <button class="btn btn-sm btn-gold" onclick="triggerLocalMp3()">⚡ 로컬 MP3 렌더링</button>
+        </div>
+      </div>
+
+      <div class="dur-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <div>
+            <strong id="durLabel" style="font-size:14.5px;color:#67e8f9">목표 10분 (최소 600초 설계)</strong>
+            <span id="turnMeta" style="font-size:11.2px;color:var(--muted);margin-left:8px"></span>
+          </div>
+          <div class="dur-chips">
+            <span class="dur-chip active" data-m="10" onclick="setMin(10)">10분 (기본)</span>
+            <span class="dur-chip" data-m="15" onclick="setMin(15)">15분</span>
+            <span class="dur-chip" data-m="20" onclick="setMin(20)">20분</span>
+            <span class="dur-chip" data-m="25" onclick="setMin(25)">25분</span>
+            <span class="dur-chip" data-m="30" onclick="setMin(30)">30분</span>
+          </div>
+        </div>
+        <input id="durSlider" type="range" min="10" max="30" step="1" value="10" style="width:100%;accent-color:#22d3ee" oninput="setMin(this.value)" />
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-bottom:12px">
+        <select id="voiceA" class="inp">
+          <option value="ANN_ENG_F_PLAIN">🎙️ 진행: 공학 해설 여자 아나운서 (ANN_ENG_F)</option>
+          <option value="VB008_CINEMA_ANCHOR_F">🎙️ 진행: AI 시네마 여성 아나운서 (VB008)</option>
+        </select>
+        <select id="voiceB" class="inp">
+          <option value="ANN_ENG_M_PLAIN">🎙️ 해설: 공학 해설 남자 아나운서 (ANN_ENG_M)</option>
+          <option value="VB001B_MY_VOICE_BRIEFING">🎙️ 해설: 대표 브리핑 육성 (VB001B)</option>
+        </select>
+        <select id="rateSel" class="inp">
+          <option value="1.0" selected>낭독 속도: 1.0x 표준 방송</option>
+          <option value="1.15">낭독 속도: 1.15x 경쾌하게</option>
+          <option value="0.92">낭독 속도: 0.92x 차분하게</option>
+        </select>
+      </div>
+
+      <div class="wave-stage">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px">
+          <div>
+            <span id="onAirBadge" class="pill cyan">● 대기 중</span>
+            <strong id="nowSpeaker" style="margin-left:8px;font-size:13px">실시간 2인 아나운서 브라우저 방송 스튜디오</strong>
+          </div>
+          <div style="display:flex;gap:6px">
+            <button id="btnPlay" class="btn btn-primary" onclick="startBroadcast()">▶ 2인 아나운서 실시간 방송 재생</button>
+            <button class="btn btn-danger" onclick="stopBroadcast()">■ 정지</button>
+          </div>
+        </div>
+        <div class="bars" id="waveBars"></div>
+        <div id="liveCaption" style="font-size:13px;color:#e2e8f0;background:rgba(15,23,42,0.85);border:1px solid var(--hairline);border-radius:10px;padding:10px 13px;min-height:46px">
+          [▶ 2인 아나운서 실시간 방송 재생] 버튼을 누르면 한국어 2인 아나운서 톤으로 전체 대본을 순차 낭독하며 파형이 실시간 반응합니다.
+        </div>
+      </div>
+
+      <div id="turnsList" style="max-height:430px;overflow-y:auto"></div>
+    </div>
+  </main>
+</div>
+<footer id="zzFooter"></footer>
+<script src="/shared/default_seed.js"></script>
+<script src="/shared/zz_core.js"></script>
+<script>
+let TARGET_MIN = 10;
+let TURNS = [];
+let PLAYING = false;
+let PLAY_IDX = 0;
+let WAVE_TIMER = null;
+
+function buildWaveBars() {
+  document.getElementById("waveBars").innerHTML = Array.from({ length: 36 }, (_, i) => `<div class="bar ${i % 2 ? "b" : ""}" style="height:10px"></div>`).join("");
+}
+function animateWave(active, isB) {
+  clearInterval(WAVE_TIMER);
+  const bars = document.querySelectorAll("#waveBars .bar");
+  if (!active) { bars.forEach((b) => b.style.height = "10px"); return; }
+  WAVE_TIMER = setInterval(() => {
+    bars.forEach((b, i) => {
+      b.classList.toggle("b", !!isB);
+      const h = 10 + Math.round(Math.random() * 50 * Math.sin((i + 1) / 36 * Math.PI));
+      b.style.height = Math.max(8, h) + "px";
+    });
+  }, 110);
+}
+
+function buildTurnsForMinutes(min) {
+  const pack = ZZ.extractLivePack(ZZ.loadState());
+  const base = pack.podcast10 || [];
+  const targetTurns = Math.max(base.length, Math.round(min * 4.2));
+  const out = [];
+  for (let i = 0; i < targetTurns; i++) {
+    const src = base[i % Math.max(1, base.length)] || { speaker: i % 2 === 0 ? "여자 아나운서" : "남자 아나운서", role: i % 2 === 0 ? "진행" : "해설", chapter: "심층 대담", text: pack.topic };
+    out.push({ ...src, idx: i + 1 });
+  }
+  return out;
+}
+
+function setMin(m) {
+  TARGET_MIN = Math.max(10, Math.min(30, parseInt(m || 10, 10)));
+  document.getElementById("durSlider").value = TARGET_MIN;
+  document.getElementById("durLabel").textContent = `목표 ${TARGET_MIN}분 (최소 ${TARGET_MIN * 60}초 설계)`;
+  document.querySelectorAll(".dur-chip").forEach((c) => c.classList.toggle("active", parseInt(c.dataset.m, 10) === TARGET_MIN));
+  refresh();
+}
+
+function renderTurns() {
+  const chars = TURNS.reduce((a, t) => a + (t.text || "").length, 0);
+  document.getElementById("turnMeta").textContent = `${TURNS.length}턴 · 총 ${chars.toLocaleString()}자 · 예상 ${Math.max(TARGET_MIN, Math.round(chars / 295))}분`;
+  document.getElementById("turnsList").innerHTML = TURNS.map((t, i) => `
+    <div class="turn ${i % 2 === 1 ? "b" : ""} ${PLAYING && PLAY_IDX === i ? "playing" : ""}" id="turn_${i}">
+      <div class="turn-hd"><span>#${i + 1} ● ${ZZ.esc(t.speaker)} (${ZZ.esc(t.role || "")})</span><span>${ZZ.esc(t.chapter || "")}</span></div>
+      <textarea oninput="TURNS[${i}].text=this.value">${ZZ.esc(t.text)}</textarea>
+    </div>
+  `).join("");
+}
+
+function speakTurn(i) {
+  if (!PLAYING || i >= TURNS.length) { stopBroadcast(); return; }
+  PLAY_IDX = i;
+  const t = TURNS[i];
+  const isB = i % 2 === 1;
+  document.getElementById("onAirBadge").className = "pill ok";
+  document.getElementById("onAirBadge").textContent = `● ON AIR · ${i + 1}/${TURNS.length}`;
+  document.getElementById("nowSpeaker").textContent = `${t.speaker} — ${t.chapter || ""}`;
+  document.getElementById("liveCaption").textContent = t.text;
+  renderTurns();
+  const card = document.getElementById("turn_" + i);
+  if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  animateWave(true, isB);
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(t.text);
+    u.lang = "ko-KR";
+    u.rate = parseFloat(document.getElementById("rateSel").value || "1.0");
+    u.pitch = isB ? 0.84 : 1.12;
+    const voices = window.speechSynthesis.getVoices().filter((v) => /ko/i.test(v.lang));
+    if (voices.length) u.voice = voices[isB ? (voices.length > 1 ? 1 : 0) : 0];
+    u.onend = () => { if (PLAYING) speakTurn(i + 1); };
+    u.onerror = () => { if (PLAYING) setTimeout(() => speakTurn(i + 1), 1600); };
+    window.speechSynthesis.speak(u);
+  } else {
+    setTimeout(() => { if (PLAYING) speakTurn(i + 1); }, 3200);
+  }
+}
+
+function startBroadcast() {
+  if (!TURNS.length) return ZZ.toast("대본이 없습니다.");
+  PLAYING = true;
+  speakTurn(0);
+}
+function stopBroadcast() {
+  PLAYING = false;
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  animateWave(false, false);
+  document.getElementById("onAirBadge").className = "pill cyan";
+  document.getElementById("onAirBadge").textContent = "● 대기 중";
+  renderTurns();
+}
+
+function exportScriptTxt() {
+  const st = ZZ.loadState();
+  const txt = `# ${st.topic} — ${TARGET_MIN}분 2인 아나운서 팟캐스트 대본\n\n` + TURNS.map((t, i) => `[#${i + 1} ${t.speaker} | ${t.chapter || ""}]\n${t.text}`).join("\n\n");
+  ZZ.downloadText(`${st.topic.slice(0, 24)}_podcast_${TARGET_MIN}m.txt`, txt);
+  ZZ.toast("팟캐스트 전체 대본(.txt) 다운로드 완료!");
+}
+function exportSrt() {
+  const st = ZZ.loadState();
+  let cur = 0;
+  const fmt = (sec) => {
+    const h = String(Math.floor(sec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
+    const s = String(Math.floor(sec % 60)).padStart(2, "0");
+    return `${h}:${m}:${s},000`;
+  };
+  const srt = TURNS.map((t, i) => {
+    const dur = Math.max(8, Math.round((t.text || "").length / 4.8));
+    const block = `${i + 1}\n${fmt(cur)} --> ${fmt(cur + dur)}\n${t.speaker}: ${t.text}\n`;
+    cur += dur;
+    return block;
+  }).join("\n");
+  ZZ.downloadText(`${st.topic.slice(0, 24)}_podcast_${TARGET_MIN}m.srt`, srt);
+  ZZ.toast("SRT 타임코드 자막 다운로드 완료!");
+}
+async function triggerLocalMp3() {
+  if (!window.ZZ_LOCAL_BRIDGE) return ZZ.toast("로컬 8791 서버 실행 시 원음 MP3/Qwen3 합성이 자동 연결됩니다. 현재는 브라우저 실시간 재생 및 SRT/TXT 저장을 사용하세요.");
+  ZZ.toast("로컬 8791 엔진으로 MP3 합성을 요청 중...");
+  try {
+    const r = await fetch("http://127.0.0.1:8791/api/podcast/build", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ topic: ZZ.loadState().topic, turns: TURNS, target_minutes: TARGET_MIN, make_mp4: false, tts_engine: "zzvoicegroup_broadcast_fast" }),
+    });
+    const d = await r.json();
+    if (d.ok && d.result && d.result.mp3_url) { window.open("http://127.0.0.1:8791" + d.result.mp3_url + "?download=1", "_blank"); ZZ.toast("로컬 MP3 완성!"); }
+  } catch (e) { ZZ.toast("로컬 요청 실패: " + e.message); }
+}
+
+function refresh() {
+  TURNS = buildTurnsForMinutes(TARGET_MIN);
+  renderTurns();
+}
+
+buildWaveBars();
+ZZ.mountHeader("audio", refresh);
+ZZ.mountSourceSidebar("zzSidebar", refresh);
+ZZ.mountFooter();
+refresh();
+</script>
+</body>
+</html>

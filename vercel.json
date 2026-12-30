@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "routes": [
+    { "src": "^/zzsmartbook/?$", "dest": "/index.html" },
+    { "src": "^/zzsmartbook(?:\\(|%28)audio(?:\\)|%29)/?$", "dest": "/audio/index.html" },
+    { "src": "^/zzsmartbook(?:\\(|%28)video(?:\\)|%29)/?$", "dest": "/video/index.html" },
+    { "src": "^/zzsmartbook(?:\\(|%28)info(?:\\)|%29)/?$", "dest": "/info/index.html" },
+    { "src": "^/zzsmartbook(?:\\(|%28)ps(?:\\)|%29)/?$", "dest": "/ps/index.html" },
+    { "src": "^/zzsmartbook(?:\\(|%28)mds(?:\\)|%29)/?$", "dest": "/mds/index.html" },
+    { "src": "^/audio/?$", "dest": "/audio/index.html" },
+    { "src": "^/video/?$", "dest": "/video/index.html" },
+    { "src": "^/info/?$", "dest": "/info/index.html" },
+    { "src": "^/ps/?$", "dest": "/ps/index.html" },
+    { "src": "^/mds/?$", "dest": "/mds/index.html" },
+    { "handle": "filesystem" },
+    { "src": "^/$", "dest": "/index.html" }
+  ]
+}

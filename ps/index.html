@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>/zzsmartbook(ps) — Direct × Craft × Beautiful.ai 20장 다양화 슬라이드 스튜디오</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%23f59e0b'/><text x='32' y='43' text-anchor='middle' fill='%23070d1c' font-size='26' font-weight='900'>PS</text></svg>" />
+<link rel="stylesheet" href="/shared/zz_styles.css" />
+<style>
+  .dual-wrap { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
+  .dual-wrap.only-right { grid-template-columns: 0px 1fr; }
+  .dual-wrap.only-right .direct-col { display: none; }
+  @media (max-width: 1120px) { .dual-wrap { grid-template-columns: 1fr; } }
+
+  .sgrid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-bottom: 10px; }
+  .sbtn { padding: 5px 4px; font-size: 11px; border-radius: 7px; border: 1px solid var(--hairline); background: #081020; color: var(--text); cursor: pointer; font-weight: 800; }
+  .sbtn.active { background: #2563eb; border-color: #22d3ee; }
+  .lbl { display: block; font-size: 11px; font-weight: 800; color: #67e8f9; margin: 8px 0 4px; }
+
+  /* Full-Color 16:9 Slide Canvas */
+  .slide { width: 100%; aspect-ratio: 16/9; border-radius: 15px; overflow: hidden; box-shadow: 0 22px 60px rgba(0,0,0,0.7); color: #f8fafc; display: flex; flex-direction: column; position: relative; }
+  .slide.ch1 { background: radial-gradient(circle at 85% 15%, rgba(34,211,238,0.16), transparent 50%), #0b1326; --sc:#14213d; --sa:#22d3ee; }
+  .slide.ch2 { background: radial-gradient(circle at 85% 15%, rgba(16,185,129,0.16), transparent 50%), #081b20; --sc:#102b33; --sa:#10b981; }
+  .slide.ch3 { background: radial-gradient(circle at 85% 15%, rgba(245,158,11,0.15), transparent 50%), #10122a; --sc:#1a1f45; --sa:#f59e0b; }
+  .slide.ch4 { background: radial-gradient(circle at 85% 15%, rgba(103,232,249,0.16), transparent 50%), #0a162b; --sc:#14213d; --sa:#67e8f9; }
+  .slide.ivory { background: #faf8f4; color: #0f172a; --sc:#ffffff; --sa:#0284c7; }
+  .slide.ivory .s-hdr { background: #0b1326; color: #f8fafc; }
+  .slide.ivory .s-assert { background: #e0f2fe; color: #0c4a6e; }
+  .slide.ivory .scard, .slide.ivory .scard div, .slide.ivory .scard p { color: #0f172a !important; }
+
+  .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 9px; background: var(--sa); z-index: 3; }
+  .s-hdr { background: #060b17; border-bottom: 3px solid var(--gold); padding: 11px 22px 9px 28px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .s-kicker { font-size: 10px; font-weight: 800; color: #67e8f9; letter-spacing: 0.04em; text-transform: uppercase; }
+  .s-title { margin: 2px 0 0; font-size: clamp(15px, 1.75vw, 23px); font-weight: 900; line-height: 1.2; }
+  .s-assert { margin: 9px 22px 7px 28px; padding: 7px 12px; border-radius: 9px; background: var(--sc); border: 1px solid var(--sa); font-size: 12px; font-weight: 800; color: #fcd34d; }
+  .s-body { flex: 1; min-height: 0; padding: 3px 22px 7px 28px; display: flex; flex-direction: column; justify-content: center; gap: 9px; overflow: hidden; }
+  .s-body > div { min-height: 0; max-height: 100%; }
+  .s-foot { padding: 4px 22px 8px 28px; display: flex; justify-content: space-between; font-size: 9.8px; color: #94a3b8; }
+
+  .scard { background: var(--sc); border: 1px solid rgba(148,163,184,0.22); border-radius: 11px; padding: 11px 12px; display: flex; flex-direction: column; gap: 6px; }
+  .scard.hi { border-color: #10b981; background: #0d2e28; }
+  .scard.warn { border-color: #f59e0b; background: #2d1f0e; }
+  .scard.risk { border-color: #fb7185; background: #2e1320; }
+  .lux-img { width: 100%; border-radius: 11px; border: 1.5px solid rgba(245,158,11,0.55); display: block; object-fit: cover; }
+  .lux-img.cutaway { background: #faf8f4; padding: 5px; border-color: #22d3ee; }
+  .chart-img { max-width: 100%; max-height: 295px; width: auto; height: auto; object-fit: contain; display: block; margin: 0 auto; }
+
+  .cover-grid { flex: 1; display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 22px; align-items: center; padding: 20px 28px 14px 36px; }
+  .cover-pill { display: flex; align-items: center; gap: 8px; background: var(--sc); border: 1px solid var(--sa); border-radius: 9px; padding: 7px 10px; margin-bottom: 6px; font-weight: 700; font-size: 12px; }
+  .picto-row { display: grid; grid-template-columns: 32px 98px 1fr 52px; align-items: center; gap: 7px; padding: 5px 0; }
+  .unit-strip { display: flex; gap: 3px; }
+  .unit-dot { width: 17px; height: 20px; color: #334155; }
+  .unit-dot.on-cyan { color: #22d3ee; } .unit-dot.on-cobalt { color: #3b82f6; } .unit-dot.on-gold { color: #f59e0b; } .unit-dot.on-emerald { color: #10b981; }
+
+  .craft-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .craft-tbl th { background: #2563eb; color: #040711; font-weight: 900; padding: 7px 8px; text-align: left; border: 1px solid #293b5f; }
+  .craft-tbl th.hi-col { background: #10b981; }
+  .craft-tbl td { padding: 7px 8px; border: 1px solid #293b5f; color: #f8fafc; background: #111d36; }
+  .craft-tbl tr:nth-child(odd) td { background: #14213d; }
+  .craft-tbl td.col0 { color: #fcd34d; font-weight: 800; }
+  .craft-tbl td.hi-col { background: #0d2e28 !important; color: #67e8f9; font-weight: 800; }
+
+  .notes-box { margin-top: 10px; background: #091224; border: 1px solid var(--hairline); border-left: 4px solid var(--gold); border-radius: 10px; padding: 10px 13px; font-size: 12px; color: var(--text-sub); }
+  #printDeck { display: none; }
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    header, aside, footer, .ctrl-card, .dual-wrap { display: none !important; }
+    .zz-shell { display: block; } .zz-main { padding: 0; max-height: none; }
+    #printDeck { display: block !important; }
+    #printDeck .slide { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  }
+</style>
+</head>
+<body>
+<header id="zzHeader"></header>
+<div class="zz-shell">
+  <aside id="zzSidebar" class="zz-sidebar"></aside>
+  <main class="zz-main">
+    <div class="card ctrl-card" style="padding:11px 14px">
+      <div class="card-head" style="margin-bottom:0">
+        <span>📽️ /zzsmartbook(ps) — /zzdirect(ps) × /zzcraft(ps) × Beautiful.ai 20장 다양화 스튜디오</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <button class="btn btn-sm" onclick="toggleFocus()">[ ⛶ 우측 16:9 집중 ]</button>
+          <button class="btn btn-sm btn-primary" onclick="printAll20()">🖨️ 20장 16:9 PDF</button>
+          <button class="btn btn-sm btn-gold" onclick="copyMcp()">🔗 Beautiful.ai MCP 복사/.md</button>
+          <button class="btn btn-sm btn-emerald" onclick="exportHandoutMd()">📘 20장 발표 교안 (.md)</button>
+          <button class="btn btn-sm" onclick="triggerLocalPptx()">⚡ 로컬 PPTX</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="dual-wrap" id="dualWrap">
+      <section class="card direct-col" style="margin-bottom:0">
+        <div class="card-head" style="font-size:12.5px">
+          <span style="color:#67e8f9">⚡ 좌측 · /zzdirect(ps) 실시간 편집</span>
+          <span id="idxBadge" class="pill cyan">S01 / 20</span>
+        </div>
+        <div class="sgrid" id="sgrid"></div>
+        <label class="lbl">🎨 테마 팔레트</label>
+        <select id="edTheme" class="inp" onchange="renderSlide()">
+          <option value="auto" selected>챕터별 4색 자동 다크 럭셔리</option>
+          <option value="ch1">Midnight Obsidian</option>
+          <option value="ch2">Deep Emerald-Teal</option>
+          <option value="ch3">Royal Indigo</option>
+          <option value="ivory">Editorial Ivory (화이트)</option>
+        </select>
+        <label class="lbl">🧩 15+ 비주얼 아키타입 즉시 전환</label>
+        <select id="edKind" class="inp" onchange="onKindChange()">
+          <option value="cover">L01 · 3D 히어로 표지</option>
+          <option value="exec_summary">L02 · 3열 임원 요약 + 블루프린트</option>
+          <option value="kpi4">L03 · 2×2 빅넘버 KPI 픽토그램</option>
+          <option value="chart_pct">L04 · 10-유닛 픽토그램 + 300-DPI 도넛</option>
+          <option value="chart_money">L05 · 300-DPI 경제 워터폴 + 야간 3D</option>
+          <option value="arch5">L06 · 5계층 가치사슬 스택</option>
+          <option value="cutaway">L07 · 3D 건축 컷어웨이 도해</option>
+          <option value="zone_radar">L08 · 300-DPI 6축 역량 레이더</option>
+          <option value="zone_funnel">L09 · 300-DPI 4단계 전환 퍼널</option>
+          <option value="zone_curve">L10 · 300-DPI 야간 체류 곡선</option>
+          <option value="zone_hub">L11 · 4대 권역 분산 허브</option>
+          <option value="cases_table">L12 · 네이티브 벤치마크 비교표</option>
+          <option value="global_kr">L13 · 글로벌 vs 한국 + 3D 글로브</option>
+          <option value="split_contrast">L14 · 기회 vs 제약 분할 보드</option>
+          <option value="killcritic">L15 · 300-DPI 2×2 리스크 사분면</option>
+          <option value="x10think">L16 · 3단계 인과 플로우</option>
+          <option value="timeline">L17 · 300-DPI S-커브 + 타임라인</option>
+          <option value="alt3_matrix">L18 · ALT3 + 의사결정 매트릭스 표</option>
+          <option value="roadmap_rfp">L19 · P0→P2 로드맵 + RFP 방패</option>
+          <option value="closing">L20 · ELI10 비유 & 최종 클로징</option>
+        </select>
+        <label class="lbl">✏️ 슬라이드 제목</label>
+        <input id="edTitle" class="inp" oninput="onTextEdit()" />
+        <label class="lbl">💡 핵심 결론 배너</label>
+        <textarea id="edKey" class="inp" oninput="onTextEdit()"></textarea>
+        <label class="lbl">📋 불릿 (줄바꿈 구분)</label>
+        <textarea id="edBullets" class="inp" style="min-height:86px" oninput="onTextEdit()"></textarea>
+        <label class="lbl">🎙️ 발표자 노트 (20/20)</label>
+        <textarea id="edNotes" class="inp" oninput="onTextEdit()"></textarea>
+      </section>
+
+      <section>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+          <strong style="font-size:12.5px;color:#fcd34d">🏛️ 우측 · /zzcraft(ps) 7단계 장인 16:9 프리뷰 (키보드 ← / →)</strong>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-sm" onclick="move(-1)">◀ 이전</button>
+            <button class="btn btn-sm" onclick="move(1)">다음 ▶</button>
+          </div>
+        </div>
+        <div class="slide ch1" id="craftSlide"></div>
+        <div class="notes-box" id="notesBox"></div>
+      </section>
+    </div>
+
+    <section id="printDeck"></section>
+  </main>
+</div>
+<footer id="zzFooter"></footer>
+<script src="/shared/default_seed.js"></script>
+<script src="/shared/zz_core.js"></script>
+<script>
+const IMGS = {
+  hero: "/assets/nb3_infog_hero_hanok.jpg",
+  cutaway: "/assets/nb3_infog_cutaway_hanok.jpg",
+  night: "/assets/nb3_slide_night_lantern.jpg",
+  global: "/assets/nb3_slide_global_heritage.jpg",
+  strategy: "/assets/nb3_slide_strategy_blueprint.jpg",
+};
+const CHARTS = {
+  donut: "/assets/chart_donut.png",
+  waterfall: "/assets/chart_waterfall.png",
+  radar: "/assets/chart_radar.png",
+  funnel: "/assets/chart_funnel.png",
+  night_curve: "/assets/chart_night_curve.png",
+  risk_quad: "/assets/chart_risk_quad.png",
+  scurve: "/assets/chart_scurve.png",
+};
+
+let PACK = null;
+let IDX = 0;
+
+function chCls(no) {
+  const th = document.getElementById("edTheme").value;
+  if (th !== "auto") return th;
+  return no <= 5 ? "ch1" : (no <= 11 ? "ch2" : (no <= 16 ? "ch3" : "ch4"));
+}
+function chTone(no) { return no <= 5 ? "cyan" : (no <= 11 ? "emerald" : (no <= 16 ? "gold" : "cobalt")); }
+function tblHtml(rows, hi) {
+  if (!rows || !rows.length) return "";
+  return `<table class="craft-tbl"><thead><tr>${rows[0].map((c, i) => `<th class="${i===hi?"hi-col":""}">${ZZ.esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.slice(1).map((r) => `<tr>${r.map((c, i) => `<td class="${i===0?"col0":""} ${i===hi?"hi-col":""}">${ZZ.esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+function slideHtml(sl) {
+  const d = PACK.infog, no = sl.no, tone = chTone(no);
+  if (sl.kind === "cover") {
+    const ci = [["spark","cyan"],["chart","emerald"],["globe","gold"]];
+    return `<div class="rail" style="background:#f59e0b"></div><div class="cover-grid"><div><div style="display:flex;align-items:center;gap:9px">${ZZ.picto("hanok","gold","lg")}<span style="font-size:11px;font-weight:800;color:#67e8f9">ZZ SMARTBOOK(PS) · DIRECT × CRAFT × BEAUTIFUL.AI</span></div><h1 style="font-size:clamp(20px,2.5vw,34px);font-weight:900;margin:10px 0;line-height:1.18">${ZZ.esc(sl.title)}</h1><p style="font-size:13px;color:#cbd5e1;margin:0 0 14px">${ZZ.esc(sl.keyMessage)}</p>${sl.bullets.slice(0,3).map((b,i)=>`<div class="cover-pill">${ZZ.picto(ci[i][0],ci[i][1],"sm")}<span>${ZZ.esc(b)}</span></div>`).join("")}</div><div><img class="lux-img" src="${IMGS.hero}" alt="Hero 3D"/></div></div><div class="s-foot"><span>7종 300-DPI 차트 · 2종 비교표 · 14종 픽토그램 · 5종 3D 비주얼</span><span>01 / 20</span></div>`;
+  }
+  if (sl.kind === "closing") {
+    const ci = [["bulb","cyan"],["shield","gold"],["rocket","emerald"]];
+    return `<div class="rail" style="background:#f59e0b"></div><div class="cover-grid"><div><div style="display:flex;align-items:center;gap:9px;margin-bottom:8px">${ZZ.picto("bulb","gold","lg")}<span style="font-size:11.5px;font-weight:800;color:#fcd34d">SLIDE 20 / 20 · ELI10 비유 & 최종 의사결정</span></div><h2 style="font-size:23px;font-weight:900;margin:4px 0 14px">${ZZ.esc(sl.title)}</h2>${sl.bullets.slice(0,3).map((b,i)=>`<div class="cover-pill" style="padding:10px 12px">${ZZ.picto(ci[i][0],ci[i][1],"sm")}<span>${ZZ.esc(b)}</span></div>`).join("")}</div><div><img class="lux-img" src="${IMGS.hero}" alt="Closing"/></div></div><div class="s-foot"><span>감사합니다 · ZZ SmartBook(ps) Vercel Cloud Edition</span><span>20 / 20</span></div>`;
+  }
+  let body = "";
+  if (sl.kind === "exec_summary") {
+    const m = [["① 핵심 기회","spark","emerald"],["② 원문 실측 수치","chart","cobalt"],["③ KILLCRITIC 과제","shield","gold"]];
+    body = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">${m.map((x,i)=>`<div class="scard" style="border-top:4px solid var(--${x[2]})"><div style="display:flex;align-items:center;gap:8px">${ZZ.picto(x[1],x[2],"sm")}<strong>${x[0]}</strong></div><div style="font-size:12px;line-height:1.5">${ZZ.esc(sl.bullets[i]||"")}</div></div>`).join("")}</div><div class="scard" style="flex-direction:row;align-items:center;gap:12px;background:#060b17;border-color:#22d3ee">${ZZ.picto("compass","cyan","sm")}<div style="flex:1;font-size:11.8px;color:#cbd5e1">15종 이상의 차트·표·다이어그램·픽토그램으로 검증 수치와 현장 전략을 입체 전개합니다.</div><img src="${IMGS.strategy}" style="height:52px;border-radius:7px;border:1px solid #f59e0b"/></div>`;
+  } else if (sl.kind === "kpi4") {
+    const kt = [["coin","cyan"],["globe","emerald"],["chart","gold"],["spark","cobalt"]];
+    body = `<div style="display:grid;grid-template-columns:repeat(2,1fr);gap:11px">${(d.hero_kpis||[]).slice(0,4).map((k,i)=>`<div class="scard" style="border-left:4px solid var(--${kt[i][1]})"><div style="display:flex;justify-content:space-between;align-items:center"><div><div style="font-size:11px;color:#cbd5e1">${ZZ.esc(k.label)}</div><div style="font-size:27px;font-weight:900;color:var(--${kt[i][1]})">${ZZ.esc(k.value)}</div></div>${ZZ.picto(kt[i][0],kt[i][1])}</div><div style="font-size:11.5px">${ZZ.esc(k.context)}</div></div>`).join("")}</div>`;
+  } else if (sl.kind === "chart_pct") {
+    const tns = ["cyan","cobalt","gold","emerald"], ics = ["chart","hanok","lantern","globe"];
+    body = `<div style="display:grid;grid-template-columns:1.45fr 0.85fr;gap:12px;align-items:stretch"><div class="scard" style="justify-content:center">${(d.pct_bars||[]).slice(0,4).map((it,i)=>{const lit=Math.max(1,Math.min(10,Math.round(it.value/10)));return `<div class="picto-row">${ZZ.picto(ics[i],tns[i],"sm")}<strong style="font-size:12px">${ZZ.esc(it.label)}</strong><div class="unit-strip">${Array.from({length:10},(_,u)=>`<span class="unit-dot ${u<lit?"on-"+tns[i]:""}">${ZZ.SVGS.person}</span>`).join("")}</div><strong style="text-align:right;color:var(--${tns[i]})">${it.value}%</strong></div>`;}).join("")}</div><div class="scard" style="background:#060b17;border-color:#22d3ee;align-items:center;justify-content:center"><img class="chart-img" src="${CHARTS.donut}" alt="Donut"/></div></div>`;
+  } else if (sl.kind === "chart_money") {
+    body = `<div style="display:grid;grid-template-columns:1.55fr 0.78fr;gap:12px;align-items:stretch"><div class="scard" style="align-items:center;justify-content:center"><img class="chart-img" src="${CHARTS.waterfall}" alt="Waterfall"/></div><div class="scard" style="background:#060b17;border-color:#f59e0b"><img class="lux-img" src="${IMGS.night}" alt="Night"/><strong style="color:#fcd34d;font-size:12px">● 고부가가치 체류 경제 전환</strong><p style="margin:0;font-size:11px;color:#cbd5e1">야간 체류·공예·공연 결합형 모델이 지역 부가가치를 2배 이상 끌어올립니다.</p></div></div>`;
+  } else if (sl.kind === "arch5") {
+    const at = [["globe","cobalt"],["brain","cobalt"],["layers","cyan"],["shield","gold"],["rocket","emerald"]];
+    body = `<div style="display:flex;flex-direction:column;gap:6px">${sl.bullets.slice(0,5).map((b,i)=>`<div class="scard ${i>=3?"hi":""}" style="flex-direction:row;align-items:center;padding:8px 12px">${ZZ.picto(at[i][0],at[i][1],"sm")}<span class="pill" style="background:var(--${at[i][1]});color:#040711">L${i+1}</span><span style="font-size:12px">${ZZ.esc(b)}</span></div>`).join("")}</div>`;
+  } else if (sl.kind === "cutaway") {
+    const zt = [["hanok","emerald"],["craft","cyan"],["lantern","gold"],["compass","cobalt"]], z = d.cutaway_zones || [];
+    body = `<div style="display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:11px;align-items:center"><div style="display:flex;flex-direction:column;gap:9px">${[0,1].map(i=>`<div class="scard"><div style="display:flex;gap:7px;align-items:center">${ZZ.picto(zt[i][0],zt[i][1],"sm")}<strong style="font-size:11.5px;color:var(--${zt[i][1]})">${z[i].no}. ${ZZ.esc(z[i].title)}</strong></div><div style="font-size:11px">${ZZ.esc(z[i].desc)}</div></div>`).join("")}</div><div><img class="lux-img cutaway" src="${IMGS.cutaway}" alt="Cutaway"/></div><div style="display:flex;flex-direction:column;gap:9px">${[2,3].map(i=>`<div class="scard"><div style="display:flex;gap:7px;align-items:center">${ZZ.picto(zt[i][0],zt[i][1],"sm")}<strong style="font-size:11.5px;color:var(--${zt[i][1]})">${z[i].no}. ${ZZ.esc(z[i].title)}</strong></div><div style="font-size:11px">${ZZ.esc(z[i].desc)}</div></div>`).join("")}</div></div>`;
+  } else if (sl.kind === "zone_radar" || sl.kind === "zone_funnel" || sl.kind === "zone_curve") {
+    const cSrc = CHARTS[sl.chart_key] || CHARTS.radar;
+    const img = IMGS[sl.image_key] || IMGS.hero;
+    body = `<div style="display:grid;grid-template-columns:1.05fr 0.95fr;gap:12px;align-items:stretch"><div class="scard" style="background:#060b17;border-color:var(--sa);align-items:center;justify-content:center"><img class="chart-img" src="${cSrc}" alt="Chart"/></div><div style="display:flex;flex-direction:column;gap:7px;justify-content:space-between">${sl.bullets.slice(0,3).map((b,i)=>`<div class="scard" style="flex-direction:row;align-items:center;gap:8px;padding:8px 10px">${ZZ.picto(i===0?sl.icon:(i===1?"chart":"shield"),i===2?"gold":tone,"sm")}<div style="font-size:11.4px">${ZZ.esc(b)}</div></div>`).join("")}<div class="scard" style="flex-direction:row;align-items:center;gap:8px;background:#060b17;border-color:#f59e0b;padding:8px 10px"><div style="flex:1;font-size:11px;color:#fcd34d"><b>● 현장 포인트</b><br/>${ZZ.esc(sl.keyMessage)}</div><img src="${img}" style="width:118px;border-radius:7px"/></div></div></div>`;
+  } else if (sl.kind === "zone_hub") {
+    const h = [["HUB 01","한옥마을 중심축","hanok","emerald"],["HUB 02","남부시장 연계","lantern","gold"],["HUB 03","덕진공원 생태","globe","cyan"],["HUB 04","객리단길 크래프트","craft","cobalt"]];
+    body = `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px">${h.map(x=>`<div class="scard" style="border-top:4px solid var(--${x[3]});align-items:center;text-align:center">${ZZ.picto(x[2],x[3])}<span style="font-size:10px;color:var(--${x[3]});font-weight:800">${x[0]}</span><strong style="font-size:12.5px">${x[1]}</strong></div>`).join("")}</div><div class="scard" style="flex-direction:row;align-items:center;gap:12px;background:#060b17;border-color:#f59e0b"><div style="flex:1;font-size:11.5px;line-height:1.55">${sl.bullets.slice(0,3).map(x=>`<div>● ${ZZ.esc(x)}</div>`).join("")}</div><img src="${IMGS.strategy}" style="width:180px;border-radius:8px"/></div>`;
+  } else if (sl.kind === "cases_table") {
+    body = `<div style="display:grid;grid-template-columns:1.85fr 0.72fr;gap:12px;align-items:stretch"><div class="scard" style="padding:8px;justify-content:center">${tblHtml(sl.tableRows || PACK.slides[11].tableRows, 2)}</div><div class="scard" style="background:#060b17;border-color:#f59e0b"><img class="lux-img" src="${IMGS.night}" alt="Night"/><strong style="color:#fcd34d;font-size:12px">● 벤치마크 비교표</strong><p style="margin:0;font-size:11px;color:#cbd5e1">4대 실증 축의 정량 지표를 교차 대조했습니다.</p></div></div>`;
+  } else if (sl.kind === "global_kr") {
+    body = `<div style="display:grid;grid-template-columns:1fr 1.05fr 1fr;gap:11px;align-items:stretch"><div class="scard hi"><div style="display:flex;gap:8px;align-items:center">${ZZ.picto("globe","emerald","sm")}<strong style="color:#10b981">글로벌 선도 진영</strong></div>${sl.bullets.slice(0,2).map(x=>`<p style="margin:4px 0;font-size:11.6px">● ${ZZ.esc(x)}</p>`).join("")}</div><div class="scard" style="background:#060b17;border-color:#22d3ee;text-align:center;justify-content:center"><img class="lux-img" src="${IMGS.global}" alt="Globe"/><strong style="color:#67e8f9;font-size:12px">● 글로벌 K-헤리티지 네트워크</strong></div><div class="scard warn"><div style="display:flex;gap:8px;align-items:center">${ZZ.picto("hanok","gold","sm")}<strong style="color:#fcd34d">한국 · 지역 생태계</strong></div>${sl.bullets.slice(2,4).map(x=>`<p style="margin:4px 0;font-size:11.6px">● ${ZZ.esc(x)}</p>`).join("")}</div></div>`;
+  } else if (sl.kind === "split_contrast") {
+    body = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="scard hi"><div style="display:flex;gap:9px;align-items:center">${ZZ.picto("spark","emerald")}<strong style="color:#10b981;font-size:14.5px">확인된 기회 · 모멘텀</strong></div>${sl.bullets.slice(0,2).map(x=>`<p style="margin:5px 0;font-size:12.4px">● ${ZZ.esc(x)}</p>`).join("")}</div><div class="scard warn"><div style="display:flex;gap:9px;align-items:center">${ZZ.picto("shield","gold")}<strong style="color:#fcd34d;font-size:14.5px">현장 제약 · 병목</strong></div>${sl.bullets.slice(2,4).map(x=>`<p style="margin:5px 0;font-size:12.4px">● ${ZZ.esc(x)}</p>`).join("")}</div></div>`;
+  } else if (sl.kind === "killcritic") {
+    const m = [["shield","rose","risk"],["coin","gold","warn"],["layers","rose","risk"],["rocket","emerald","hi"]];
+    body = `<div style="display:grid;grid-template-columns:0.92fr 1.15fr;gap:12px;align-items:stretch"><div class="scard" style="background:#060b17;border-color:#fb7185;align-items:center;justify-content:center"><img class="chart-img" src="${CHARTS.risk_quad}" alt="Risk Quadrant"/></div><div style="display:flex;flex-direction:column;gap:7px;justify-content:center">${sl.bullets.slice(0,4).map((b,i)=>`<div class="scard ${m[i][2]}" style="flex-direction:row;align-items:center;gap:8px;padding:8px 10px">${ZZ.picto(m[i][0],m[i][1],"sm")}<div style="font-size:11.3px">${ZZ.esc(b)}</div></div>`).join("")}</div></div>`;
+  } else if (sl.kind === "x10think") {
+    const m = [["① 숨은 전제","bulb","cobalt"],["② 1차 병목","brain","emerald"],["③ 2차 파급","rocket","gold"]];
+    body = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:11px">${m.map((x,i)=>`<div class="scard" style="border-top:4px solid var(--${x[2]});align-items:center;text-align:center">${ZZ.picto(x[1],x[2])}<strong style="color:var(--${x[2]})">${x[0]}</strong><p style="margin:4px 0 0;font-size:12px;text-align:left">${ZZ.esc(sl.bullets[i]||"")}</p></div>`).join("")}</div>`;
+  } else if (sl.kind === "timeline") {
+    const ti = [["spark","cyan"],["hanok","cobalt"],["craft","emerald"],["globe","gold"],["rocket","cyan"]];
+    body = `<div class="scard" style="background:#060b17;border-color:#22d3ee;padding:6px;align-items:center"><img class="chart-img" style="max-height:135px" src="${CHARTS.scurve}" alt="S-Curve"/></div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px">${(d.timeline||[]).slice(0,5).map((t,i)=>`<div class="scard" style="border-top:4px solid var(--${ti[i%5][1]});padding:8px 9px"><strong style="font-size:12.5px;color:var(--${ti[i%5][1]})">${ZZ.esc(t.period)}</strong><p style="margin:3px 0 0;font-size:10.6px">${ZZ.esc(t.event)}</p></div>`).join("")}</div>`;
+  } else if (sl.kind === "alt3_matrix") {
+    const m = [["A안 · 선검증","compass","cobalt"],["B안 · 하이브리드 (추천)","rocket","emerald"],["C안 · 플랫폼 주도","globe","gold"]];
+    body = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px">${m.map((x,i)=>`<div class="scard ${i===1?"hi":""}" style="flex-direction:row;align-items:center;gap:8px;padding:8px 10px">${ZZ.picto(x[1],x[2],"sm")}<strong style="font-size:11.8px;color:var(--${x[2]})">${x[0]}</strong></div>`).join("")}</div><div class="scard" style="padding:8px">${tblHtml(sl.matrixRows || PACK.slides[17].matrixRows, 2)}</div>`;
+  } else {
+    const rm = [["rocket","emerald"],["layers","cobalt"],["globe","gold"]];
+    body = `<div style="display:grid;grid-template-columns:1fr 1fr 1fr 1.1fr;gap:10px">${[0,1,2].map(i=>`<div class="scard" style="border-top:4px solid var(--${rm[i][1]})"><div style="display:flex;gap:7px;align-items:center">${ZZ.picto(rm[i][0],rm[i][1],"sm")}<strong style="color:var(--${rm[i][1]})">STEP P${i}</strong></div><div style="font-size:11.4px">${ZZ.esc(sl.bullets[i]||"")}</div></div>`).join("")}<div class="scard" style="background:#060b17;border-color:#f59e0b;justify-content:center"><img class="lux-img" src="${IMGS.strategy}" alt="Strategy"/></div></div><div class="scard hi" style="flex-direction:row;align-items:center;gap:10px;padding:9px 13px">${ZZ.picto("shield","emerald","sm")}<strong style="color:#67e8f9;font-size:12.2px">${ZZ.esc(sl.bullets[3]||"")}</strong></div>`;
+  }
+  return `<div class="rail"></div><div class="s-hdr"><div><div class="s-kicker">SLIDE ${String(no).padStart(2,"0")} / 20 · ${ZZ.esc(sl.archetype||sl.layout)}</div><h2 class="s-title">${ZZ.esc(sl.title)}</h2></div>${ZZ.picto(sl.icon||"spark",tone)}</div><div class="s-assert">● 핵심 결론 | ${ZZ.esc(sl.keyMessage)}</div><div class="s-body">${body}</div><div class="s-foot"><span>ZZ SmartBook(ps) · /zzdirect(ps) × /zzcraft(ps) × Beautiful.ai</span><span>${String(no).padStart(2,"0")} / 20</span></div>`;
+}
+
+function loadEditor() {
+  const sl = PACK.slides[IDX];
+  document.getElementById("idxBadge").textContent = `S${String(sl.no).padStart(2,"0")} / 20`;
+  document.getElementById("edKind").value = sl.kind;
+  document.getElementById("edTitle").value = sl.title || "";
+  document.getElementById("edKey").value = sl.keyMessage || "";
+  document.getElementById("edBullets").value = (sl.bullets || []).join("\n");
+  document.getElementById("edNotes").value = sl.speakerNotes || "";
+  document.getElementById("sgrid").innerHTML = PACK.slides.map((s, i) => `<button type="button" class="sbtn ${i===IDX?"active":""}" onclick="IDX=${i};loadEditor();renderSlide()">S${String(s.no).padStart(2,"0")}</button>`).join("");
+}
+function renderSlide() {
+  const sl = PACK.slides[IDX];
+  const el = document.getElementById("craftSlide");
+  el.className = "slide " + chCls(sl.no);
+  el.innerHTML = slideHtml(sl);
+  document.getElementById("notesBox").innerHTML = `<b style="color:#fcd34d">🎙️ 발표자 노트 (Slide ${String(sl.no).padStart(2,"0")})</b><br/>${ZZ.esc(sl.speakerNotes || sl.keyMessage)}`;
+}
+function onKindChange() {
+  const sl = PACK.slides[IDX];
+  sl.kind = document.getElementById("edKind").value;
+  if (sl.kind === "zone_radar") sl.chart_key = "radar";
+  if (sl.kind === "zone_funnel") sl.chart_key = "funnel";
+  if (sl.kind === "zone_curve") sl.chart_key = "night_curve";
+  if (sl.kind === "killcritic") sl.chart_key = "risk_quad";
+  renderSlide();
+}
+function onTextEdit() {
+  const sl = PACK.slides[IDX];
+  sl.title = document.getElementById("edTitle").value;
+  sl.keyMessage = document.getElementById("edKey").value;
+  sl.bullets = document.getElementById("edBullets").value.split(/\n+/).filter(Boolean);
+  sl.speakerNotes = document.getElementById("edNotes").value;
+  renderSlide();
+}
+function move(d) { IDX = Math.max(0, Math.min(PACK.slides.length - 1, IDX + d)); loadEditor(); renderSlide(); }
+function toggleFocus() { document.getElementById("dualWrap").classList.toggle("only-right"); }
+function printAll20() {
+  document.getElementById("printDeck").innerHTML = PACK.slides.map((sl) => `<section class="slide ${chCls(sl.no)}">${slideHtml(sl)}</section>`).join("");
+  setTimeout(() => window.print(), 140);
+}
+function copyMcp() {
+  if (navigator.clipboard) navigator.clipboard.writeText(PACK.mcp_prompt || "").catch(() => {});
+  ZZ.downloadText(`${PACK.topic.slice(0,24)}_beautiful_ai_mcp.md`, PACK.mcp_prompt || "");
+  ZZ.toast("Beautiful.ai 원격 MCP 프롬프트 복사 & .md 저장 완료!");
+}
+function exportHandoutMd() {
+  const md = `# ${PACK.topic} — 20장 발표 교안 & 스크립트\n\n` + PACK.slides.map((s) => `## Slide ${String(s.no).padStart(2,"0")}: ${s.title}\n- **핵심 결론**: ${s.keyMessage}\n${s.bullets.map((b)=>`- ${b}`).join("\n")}\n\n> 🎙️ 발표자 노트: ${s.speakerNotes || ""}\n`).join("\n---\n\n");
+  ZZ.downloadText(`${PACK.topic.slice(0,24)}_20slides_교안.md`, md);
+  ZZ.toast("20장 발표 교안(.md) 저장 완료!");
+}
+async function triggerLocalPptx() {
+  if (!window.ZZ_LOCAL_BRIDGE) return ZZ.toast("로컬 8791 서버 연결 시 네이티브 .PPTX가 즉시 생성됩니다. 클라우드에서는 [🖨️ 20장 16:9 PDF]와 [🔗 Beautiful.ai MCP]를 사용하세요.");
+  const r = await fetch("http://127.0.0.1:8791/api/export/pptx", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ topic: PACK.topic }) });
+  const d = await r.json();
+  if (d.ok && d.url) window.open("http://127.0.0.1:8791" + d.url, "_blank");
+}
+
+function refresh() {
+  PACK = ZZ.extractLivePack(ZZ.loadState());
+  IDX = Math.min(IDX, PACK.slides.length - 1);
+  loadEditor();
+  renderSlide();
+}
+window.addEventListener("keydown", (e) => {
+  if (["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight") move(1);
+  else if (e.key === "ArrowLeft") move(-1);
+});
+
+ZZ.mountHeader("ps", refresh);
+ZZ.mountSourceSidebar("zzSidebar", refresh);
+ZZ.mountFooter();
+refresh();
+</script>
+</body>
+</html>

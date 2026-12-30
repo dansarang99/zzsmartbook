@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>/zzsmartbook — ZZ SmartBook 시작페이지</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='18' fill='%232563eb'/><text x='32' y='43' text-anchor='middle' fill='white' font-size='28' font-weight='900'>ZZ</text></svg>" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-sub: #f8f9fa;
+    --bg-hover: #f1f3f4;
+    --border: #dfe1e5;
+    --border-soft: #e8eaed;
+    --text: #202124;
+    --text-sub: #5f6368;
+    --muted: #70757a;
+    --pill-bg: #ffffff;
+    --pill-shadow: 0 1px 6px rgba(32, 33, 36, 0.14);
+    --pill-shadow-hi: 0 2px 12px rgba(32, 33, 36, 0.22);
+    --btn-bg: #f8f9fa;
+    --btn-bd: #f8f9fa;
+    --btn-hover-bd: #dadce0;
+    --blue: #1a73e8;
+    --red: #ea4335;
+    --yellow: #fbbc05;
+    --green: #34a853;
+    --violet: #7c3aed;
+    --card-bg: #ffffff;
+    --foot-bg: #f2f2f2;
+  }
+  body.dark {
+    --bg: #202124;
+    --bg-sub: #292a2d;
+    --bg-hover: #303134;
+    --border: #5f6368;
+    --border-soft: #3c4043;
+    --text: #e8eaed;
+    --text-sub: #bdc1c6;
+    --muted: #9aa0a6;
+    --pill-bg: #303134;
+    --pill-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --pill-shadow-hi: 0 4px 16px rgba(0, 0, 0, 0.55);
+    --btn-bg: #303134;
+    --btn-bd: #303134;
+    --btn-hover-bd: #5f6368;
+    --card-bg: #292a2d;
+    --foot-bg: #171717;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; min-height: 100vh;
+    background: var(--bg); color: var(--text);
+    font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    display: flex; flex-direction: column; transition: background .18s ease, color .18s ease;
+  }
+  button, input, textarea { font-family: inherit; color: inherit; }
+
+  /* Minimal Google-Style Top Navigation Bar */
+  .g-nav {
+    height: 60px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .g-nav-left { display: flex; align-items: center; gap: 12px; }
+  .g-nav-right { display: flex; align-items: center; gap: 14px; }
+  .g-link {
+    text-decoration: none; color: var(--text); font-size: 13px; font-weight: 500;
+    padding: 4px 2px; transition: opacity .12s;
+  }
+  .g-link:hover { text-decoration: underline; }
+  @media (max-width: 680px) { .g-link.hide-sm { display: none; } }
+
+  .src-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+    background: var(--bg-sub); border: 1px solid var(--border-soft); font-size: 12px; font-weight: 700;
+    color: var(--text-sub); cursor: pointer; transition: .14s;
+  }
+  .src-chip:hover { border-color: var(--blue); color: var(--blue); }
+  .src-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: none; background: transparent;
+    display: grid; place-items: center; cursor: pointer; color: var(--text-sub); transition: background .14s;
+  }
+  .icon-btn:hover { background: var(--bg-hover); color: var(--text); }
+  .icon-btn svg { width: 21px; height: 21px; }
+
+  /* Center Iconic Google Stage */
+  .g-stage {
+    flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 24px 20px 64px; margin-top: -28px;
+  }
+
+  .g-logo {
+    font-size: clamp(42px, 6.2vw, 66px); font-weight: 900; letter-spacing: -2.2px;
+    user-select: none; margin: 0 0 8px; line-height: 1.08; display: flex; align-items: baseline; gap: 2px;
+  }
+  .g-logo .c1 { color: var(--blue); }
+  .g-logo .c2 { color: var(--red); }
+  .g-logo .c3 { color: var(--yellow); }
+  .g-logo .c4 { color: var(--blue); }
+  .g-logo .c5 { color: var(--green); }
+  .g-logo .c6 { color: var(--text); font-weight: 700; letter-spacing: -1.6px; margin-left: 4px; }
+  .g-sub {
+    font-size: 13.5px; color: var(--text-sub); margin: 0 0 26px; text-align: center; font-weight: 500;
+  }
+
+  /* Iconic Pill Search / Topic / File-Drop Bar */
+  .g-search-wrap { width: 100%; max-width: 640px; position: relative; }
+  .g-pill {
+    display: flex; align-items: center; gap: 10px;
+    height: 50px; padding: 0 14px 0 18px; border-radius: 999px;
+    background: var(--pill-bg); border: 1px solid var(--border);
+    box-shadow: var(--pill-shadow); transition: box-shadow .16s, border-color .16s;
+  }
+  .g-pill:hover, .g-pill:focus-within, .g-pill.drag {
+    box-shadow: var(--pill-shadow-hi); border-color: transparent;
+  }
+  .g-pill.drag { outline: 2px dashed var(--blue); }
+  .g-pill input {
+    flex: 1; border: none; outline: none; background: transparent;
+    font-size: 15px; color: var(--text); min-width: 0;
+  }
+  .g-pill input::placeholder { color: var(--muted); }
+  .pill-ico {
+    width: 34px; height: 34px; border-radius: 50%; border: none; background: transparent;
+    display: grid; place-items: center; cursor: pointer; color: var(--text-sub); transition: .12s;
+  }
+  .pill-ico:hover { background: var(--bg-hover); color: var(--blue); }
+  .pill-ico svg { width: 19px; height: 19px; }
+
+  /* Two Classic Google Buttons */
+  .g-actions {
+    display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 22px;
+  }
+  .g-btn {
+    height: 38px; padding: 0 18px; border-radius: 8px; font-size: 13.5px; font-weight: 600;
+    background: var(--btn-bg); border: 1px solid var(--btn-bd); color: var(--text);
+    cursor: pointer; transition: .12s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .g-btn:hover { border-color: var(--btn-hover-bd); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .g-btn.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .g-btn.primary:hover { filter: brightness(1.06); }
+
+  /* Google Chrome New-Tab Style 5-Studio Circular Shortcut Dock */
+  .dock {
+    display: grid; grid-template-columns: repeat(5, 128px); gap: 10px;
+    margin-top: 34px; justify-content: center;
+  }
+  @media (max-width: 680px) { .dock { grid-template-columns: repeat(3, 108px); } }
+  .tile {
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    padding: 14px 6px 12px; border-radius: 14px; text-decoration: none; color: var(--text);
+    transition: background .15s, transform .15s;
+  }
+  .tile:hover { background: var(--bg-hover); transform: translateY(-2px); }
+  .tile-orb {
+    width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center;
+    margin-bottom: 10px; transition: transform .15s;
+  }
+  .tile:hover .tile-orb { transform: scale(1.06); }
+  .tile-orb svg { width: 25px; height: 25px; }
+  .t-audio { background: rgba(26,115,232,0.12); color: var(--blue); }
+  .t-video { background: rgba(234,67,53,0.12); color: var(--red); }
+  .t-info  { background: rgba(52,168,83,0.13); color: var(--green); }
+  .t-ps    { background: rgba(251,188,5,0.18); color: #d97706; }
+  .t-mds   { background: rgba(124,58,237,0.13); color: var(--violet); }
+  .tile-name { font-size: 12.8px; font-weight: 700; line-height: 1.25; white-space: nowrap; }
+  .tile-cmd { font-family: Consolas, monospace; font-size: 10.2px; color: var(--muted); margin-top: 3px; }
+
+  /* Hidden-by-default Instant Answer Card (appears only when user asks) */
+  .answer-card {
+    display: none; width: 100%; max-width: 680px; margin-top: 24px;
+    background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 16px;
+    padding: 18px 20px; box-shadow: var(--pill-shadow);
+  }
+  .answer-card.open { display: block; }
+  .answer-body { font-size: 13.5px; line-height: 1.65; color: var(--text); margin: 8px 0 14px; }
+  .answer-links { display: flex; gap: 7px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--border-soft); }
+  .mini-pill {
+    text-decoration: none; font-size: 11.8px; font-weight: 700; padding: 6px 11px; border-radius: 999px;
+    background: var(--bg-sub); border: 1px solid var(--border-soft); color: var(--text);
+  }
+  .mini-pill:hover { border-color: var(--blue); color: var(--blue); }
+
+  /* Google 9-Dot Waffle App Launcher Popover */
+  .waffle-menu {
+    display: none; position: fixed; top: 58px; right: 18px; width: 310px;
+    background: var(--card-bg); border: 1px solid var(--border-soft); border-radius: 18px;
+    box-shadow: 0 12px 38px rgba(0,0,0,0.2); padding: 14px; z-index: 200;
+  }
+  .waffle-menu.open { display: block; }
+  .waffle-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .w-item {
+    display: flex; flex-direction: column; align-items: center; padding: 10px 6px; border-radius: 12px;
+    text-decoration: none; color: var(--text); font-size: 11.5px; font-weight: 700; gap: 6px;
+  }
+  .w-item:hover { background: var(--bg-hover); }
+
+  /* Clean Source Manager Modal */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(3px);
+    align-items: center; justify-content: center; z-index: 300; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 520px; max-height: 82vh; background: var(--card-bg); color: var(--text);
+    border-radius: 18px; border: 1px solid var(--border-soft); overflow: hidden; display: flex; flex-direction: column;
+    box-shadow: 0 20px 56px rgba(0,0,0,0.28);
+  }
+  .modal-hd { padding: 14px 18px; border-bottom: 1px solid var(--border-soft); display: flex; justify-content: space-between; align-items: center; }
+  .modal-bd { padding: 16px 18px; overflow-y: auto; }
+  .m-src { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 11px; border: 1px solid var(--border-soft); border-radius: 10px; margin-bottom: 7px; font-size: 12.5px; }
+  .alert-err { display: none; background: rgba(234,67,53,0.12); border: 1px solid var(--red); color: var(--red); padding: 9px 11px; border-radius: 10px; font-size: 12px; margin-bottom: 10px; }
+
+  /* Classic Google Minimal Footer */
+  .g-foot { background: var(--foot-bg); border-top: 1px solid var(--border-soft); font-size: 12.5px; color: var(--muted); }
+  .g-foot-row {
+    padding: 11px 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .g-foot-row + .g-foot-row { border-top: 1px solid var(--border-soft); }
+  .g-foot a { color: var(--muted); text-decoration: none; margin-right: 16px; }
+  .g-foot a:hover { text-decoration: underline; }
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: #202124; color: #fff; padding: 10px 18px; border-radius: 999px;
+    font-size: 12.5px; font-weight: 600; display: none; z-index: 999; box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  }
+</style>
+</head>
+<body>
+
+<header class="g-nav">
+  <div class="g-nav-left">
+    <button class="src-chip" onclick="openSrcModal()" title="본인 자료 허브 열기">
+      <span class="src-dot"></span>
+      <span id="srcChipTxt">본인 자료 1종 연결됨</span>
+    </button>
+  </div>
+  <div class="g-nav-right">
+    <a class="g-link hide-sm" href="/zzsmartbook(audio)">Audio</a>
+    <a class="g-link hide-sm" href="/zzsmartbook(video)">Video</a>
+    <a class="g-link hide-sm" href="/zzsmartbook(info)">Info</a>
+    <a class="g-link hide-sm" href="/zzsmartbook(ps)">Slides</a>
+    <a class="g-link hide-sm" href="/zzsmartbook(mds)">Marp MD</a>
+    <button class="icon-btn" onclick="toggleTheme()" title="라이트 / 다크 모드 전환" aria-label="테마 전환">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+    <button class="icon-btn" id="waffleBtn" onclick="toggleWaffle(event)" title="ZZ SmartBook 5대 스튜디오 앱" aria-label="5대 스튜디오">
+      <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="12" cy="19" r="2"/><circle cx="19" cy="19" r="2"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="g-stage">
+  <h1 class="g-logo" aria-label="ZZ SmartBook">
+    <span class="c1">Z</span><span class="c2">Z</span><span class="c6">Smart</span><span class="c3">B</span><span class="c4">o</span><span class="c5">o</span><span class="c2">k</span>
+  </h1>
+  <p class="g-sub" id="activeTopicLine">본인 자료를 올리거나 주제를 입력하면 5대 스튜디오가 즉시 연결됩니다.</p>
+
+  <!-- Iconic Google Pill Input (Search / Topic / Drag&Drop Upload) -->
+  <div class="g-search-wrap">
+    <div class="g-pill" id="searchPill">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input id="mainInput" placeholder="노트북 주제 입력 또는 원문 질문 (파일을 여기로 드래그해도 투입됩니다)" onkeydown="if(event.key==='Enter')runSmartAction()" />
+      <button class="pill-ico" onclick="document.getElementById('quickFile').click()" title="본인 생성 자료 파일 첨부 (.md .txt .json .html)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+      </button>
+      <button class="pill-ico" onclick="location.href='/zzsmartbook(audio)'" title="/zzsmartbook(audio) 팟캐스트 바로가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--blue)" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </button>
+      <button class="pill-ico" onclick="location.href='/zzsmartbook(mds)'" title="/zzsmartbook(mds) Marp·StackEdit 바로가기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 10h10M7 14h6"/></svg>
+      </button>
+      <input id="quickFile" type="file" multiple accept=".md,.txt,.json,.html,.htm,.csv" style="display:none" />
+    </div>
+  </div>
+
+  <!-- Two Classic Google Buttons -->
+  <div class="g-actions">
+    <button class="g-btn primary" onclick="runSmartAction()">ZZ SmartBook 검색 · 요약</button>
+    <button class="g-btn" onclick="openSrcModal()">본인 자료 업로드 · 관리</button>
+  </div>
+
+  <!-- 5-Studio Circular Shortcut Dock -->
+  <nav class="dock" aria-label="5대 스튜디오 바로가기">
+    <a class="tile" href="/zzsmartbook(audio)">
+      <div class="tile-orb t-audio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/></svg>
+      </div>
+      <span class="tile-name">오디오 팟캐스트</span>
+      <span class="tile-cmd">(audio)</span>
+    </a>
+
+    <a class="tile" href="/zzsmartbook(video)">
+      <div class="tile-orb t-video">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="15" height="14" rx="2"/><polygon points="22 7 17 11 17 13 22 17 22 7"/></svg>
+      </div>
+      <span class="tile-name">비디오 MP4</span>
+      <span class="tile-cmd">(video)</span>
+    </a>
+
+    <a class="tile" href="/zzsmartbook(info)">
+      <div class="tile-orb t-info">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20h18"/><rect x="5" y="11" width="3.5" height="9" rx="1"/><rect x="10.2" y="6" width="3.5" height="14" rx="1"/><rect x="15.5" y="3" width="3.5" height="17" rx="1"/></svg>
+      </div>
+      <span class="tile-name">인포그래픽</span>
+      <span class="tile-cmd">(info)</span>
+    </a>
+
+    <a class="tile" href="/zzsmartbook(ps)">
+      <div class="tile-orb t-ps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <span class="tile-name">20장 슬라이드</span>
+      <span class="tile-cmd">(ps)</span>
+    </a>
+
+    <a class="tile" href="/zzsmartbook(mds)">
+      <div class="tile-orb t-mds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h10M4 18h14"/><circle cx="19" cy="12" r="2.5"/></svg>
+      </div>
+      <span class="tile-name">마크다운슬라이드</span>
+      <span class="tile-cmd">(mds · Marp)</span>
+    </a>
+  </nav>
+
+  <!-- Instant Grounded Q&A Answer Card (shown only after query) -->
+  <section id="answerCard" class="answer-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong style="font-size:13.5px;color:var(--blue)">● 원문 근거 기반 즉시 브리핑 (/zzhumanprompt · AI티 0건)</strong>
+      <button class="icon-btn" style="width:28px;height:28px" onclick="document.getElementById('answerCard').classList.remove('open')">✕</button>
+    </div>
+    <div id="answerBody" class="answer-body"></div>
+    <div class="answer-links">
+      <a class="mini-pill" href="/zzsmartbook(audio)">🎙️ 오디오로 듣기</a>
+      <a class="mini-pill" href="/zzsmartbook(video)">🎬 비디오 만들기</a>
+      <a class="mini-pill" href="/zzsmartbook(info)">📊 인포그래픽 보기</a>
+      <a class="mini-pill" href="/zzsmartbook(ps)">📽️ 20장 슬라이드</a>
+      <a class="mini-pill" href="/zzsmartbook(mds)">📝 Marp 마크다운슬라이드</a>
+    </div>
+  </section>
+</main>
+
+<!-- 9-Dot Waffle App Menu -->
+<div id="waffleMenu" class="waffle-menu">
+  <div style="font-size:11.5px;font-weight:800;color:var(--muted);margin-bottom:8px;padding-left:4px">ZZ SmartBook 5대 모듈</div>
+  <div class="waffle-grid">
+    <a class="w-item" href="/zzsmartbook(audio)"><div class="tile-orb t-audio" style="width:42px;height:42px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg></div>Audio</a>
+    <a class="w-item" href="/zzsmartbook(video)"><div class="tile-orb t-video" style="width:42px;height:42px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="5" width="15" height="14" rx="2"/><polygon points="22 7 17 11 17 13 22 17 22 7"/></svg></div>Video</a>
+    <a class="w-item" href="/zzsmartbook(info)"><div class="tile-orb t-info" style="width:42px;height:42px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M3 20h18"/><rect x="5" y="11" width="3.5" height="9" rx="1"/><rect x="10.2" y="6" width="3.5" height="14" rx="1"/><rect x="15.5" y="3" width="3.5" height="17" rx="1"/></svg></div>Info</a>
+    <a class="w-item" href="/zzsmartbook(ps)"><div class="tile-orb t-ps" style="width:42px;height:42px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>Slides</a>
+    <a class="w-item" href="/zzsmartbook(mds)"><div class="tile-orb t-mds" style="width:42px;height:42px;margin:0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M4 6h16M4 12h10M4 18h14"/></svg></div>Marp MD</a>
+    <a class="w-item" href="#" onclick="openSrcModal();toggleWaffle();return false;"><div class="tile-orb" style="width:42px;height:42px;margin:0;background:var(--bg-hover)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="20" height="20"><path d="M12 5v14M5 12h14"/></svg></div>내 자료</a>
+  </div>
+</div>
+
+<!-- Source Hub Modal -->
+<div id="srcModal" class="modal-bg" onclick="if(event.target===this)closeSrcModal()">
+  <div class="modal">
+    <div class="modal-hd">
+      <strong>🛡️ 본인 자료 전용 허브 (5대 모듈 자동 공유)</strong>
+      <button class="icon-btn" style="width:30px;height:30px" onclick="closeSrcModal()">✕</button>
+    </div>
+    <div class="modal-bd">
+      <label style="display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--green);font-weight:700;margin-bottom:10px;cursor:pointer">
+        <input id="attestCb" type="checkbox" checked style="margin-top:2px" />
+        <span>본인이 직접 생성한 자료만 투입합니다 (언론기사·ISBN·타인 저작물 자동 차단)</span>
+      </label>
+      <div id="modalAlert" class="alert-err"></div>
+      <div style="display:flex;gap:8px;margin-bottom:12px">
+        <button class="g-btn primary" style="flex:1" onclick="document.getElementById('quickFile').click()">📁 파일 업로드 (.md .txt .json .html)</button>
+        <button class="g-btn" onclick="resetSeed()">기본 샘플</button>
+      </div>
+      <div id="modalSrcList"></div>
+    </div>
+  </div>
+</div>
+
+<footer class="g-foot">
+  <div class="g-foot-row">
+    <span>대한민국 · <b>/zzsmartbook</b> (ZZ-OS #70~#74 · $0 Clean-Room · 외부 CDN 0건)</span>
+    <span>🛡️ 본인 생성 자료 저작권 보호 가드 ON</span>
+  </div>
+  <div class="g-foot-row">
+    <div>
+      <a href="/zzsmartbook(audio)">/zzsmartbook(audio)</a>
+      <a href="/zzsmartbook(video)">/zzsmartbook(video)</a>
+      <a href="/zzsmartbook(info)">/zzsmartbook(info)</a>
+      <a href="/zzsmartbook(ps)">/zzsmartbook(ps)</a>
+      <a href="/zzsmartbook(mds)">/zzsmartbook(mds)</a>
+    </div>
+    <span>독립 오픈소스 프로젝트 (Google·NotebookLM 무관)</span>
+  </div>
+</footer>
+
+<div id="gToast" class="toast"></div>
+
+<script src="/shared/default_seed.js"></script>
+<script src="/shared/zz_core.js"></script>
+<script>
+const THEME_KEY = "zz_start_theme_v1";
+if (localStorage.getItem(THEME_KEY) === "dark") document.body.classList.add("dark");
+
+function showToast(m) {
+  const el = document.getElementById("gToast");
+  el.textContent = m;
+  el.style.display = "block";
+  clearTimeout(window.__gt);
+  window.__gt = setTimeout(() => { el.style.display = "none"; }, 3000);
+}
+function toggleTheme() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem(THEME_KEY, document.body.classList.contains("dark") ? "dark" : "light");
+}
+function toggleWaffle(e) {
+  if (e) e.stopPropagation();
+  document.getElementById("waffleMenu").classList.toggle("open");
+}
+document.addEventListener("click", () => document.getElementById("waffleMenu").classList.remove("open"));
+document.getElementById("waffleMenu").addEventListener("click", (e) => e.stopPropagation());
+
+function syncHeaderInfo() {
+  const st = ZZ.loadState();
+  const activeCnt = ZZ.getActiveSources(st).length;
+  document.getElementById("srcChipTxt").textContent = `본인 자료 ${activeCnt}종 연결됨`;
+  document.getElementById("activeTopicLine").textContent = st.topic
+    ? `현재 연결 주제: ${st.topic}`
+    : "본인 자료를 올리거나 주제를 입력하면 5대 스튜디오가 즉시 연결됩니다.";
+  renderModalSources();
+}
+
+function renderModalSources() {
+  const st = ZZ.loadState();
+  document.getElementById("modalSrcList").innerHTML = (st.sources || []).map((s) => `
+    <div class="m-src">
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${ZZ.esc(s.name)}</div>
+        <div style="font-size:11px;color:var(--muted)">🛡️ 본인인증 · ${Number(s.chars || (s.text || "").length).toLocaleString()}자</div>
+      </div>
+      <button class="g-btn" style="height:28px;padding:0 10px;font-size:11px" onclick="delSrc('${ZZ.esc(s.id)}')">삭제</button>
+    </div>
+  `).join("") || '<div style="text-align:center;color:var(--muted);padding:16px">등록된 본인 자료가 없습니다.</div>';
+}
+
+function openSrcModal() { document.getElementById("srcModal").classList.add("open"); renderModalSources(); }
+function closeSrcModal() { document.getElementById("srcModal").classList.remove("open"); }
+function delSrc(id) {
+  const st = ZZ.loadState();
+  st.sources = st.sources.filter((x) => x.id !== id);
+  ZZ.saveState(st);
+  syncHeaderInfo();
+}
+function resetSeed() {
+  localStorage.removeItem("zz_smartbook_suite_v35_state");
+  syncHeaderInfo();
+  showToast("기본 샘플 자료로 복원했습니다.");
+}
+
+async function handleUploadedFiles(files) {
+  const alertEl = document.getElementById("modalAlert");
+  alertEl.style.display = "none";
+  const st = ZZ.loadState();
+  const att = document.getElementById("attestCb").checked;
+  const bad = [/무단\s*전재/i, /all\s+rights\s+reserved/i, /\bISBN[\s:-]*97[89]/i, /(연합뉴스|조선일보|중앙일보|동아일보|Reuters|Bloomberg)/i];
+  let ok = 0;
+  for (const f of files) {
+    const txt = await f.text();
+    if (!att) { alertEl.textContent = "본인 직접 생성 자료 확인에 체크해 주세요."; alertEl.style.display = "block"; openSrcModal(); return; }
+    if (bad.some((re) => re.test(txt.slice(0, 6000)))) {
+      alertEl.textContent = `타인 저작물·언론·ISBN 표식이 감지되어 차단되었습니다 (${f.name}).`;
+      alertEl.style.display = "block";
+      openSrcModal();
+      return;
+    }
+    st.sources.unshift({ id: "u_" + Date.now(), name: f.name, origin: "Upload", provenance: "SELF_ATTESTED", enabled: true, chars: txt.length, text: txt.slice(0, 60000) });
+    st.topic = f.name.replace(/\.[^.]+$/, "").replace(/_/g, " ");
+    ok++;
+  }
+  if (ok) {
+    ZZ.saveState(st);
+    syncHeaderInfo();
+    showToast(`본인 자료 ${ok}종 투입 완료 — 5대 스튜디오 전체 연결됨!`);
+  }
+}
+
+document.getElementById("quickFile").onchange = (e) => { if (e.target.files.length) handleUploadedFiles(e.target.files); e.target.value = ""; };
+const pill = document.getElementById("searchPill");
+pill.ondragover = (e) => { e.preventDefault(); pill.classList.add("drag"); };
+pill.ondragleave = () => pill.classList.remove("drag");
+pill.ondrop = (e) => { e.preventDefault(); pill.classList.remove("drag"); if (e.dataTransfer.files.length) handleUploadedFiles(e.dataTransfer.files); };
+
+function runSmartAction() {
+  const q = document.getElementById("mainInput").value.trim();
+  const st = ZZ.loadState();
+  const query = q || `${st.topic}의 핵심 결론과 정량 수치를 요약해줘`;
+  const res = ZZ.answerQuestion(query, ["/HUMAN", "KILLCRITIC"], st);
+  document.getElementById("answerBody").innerHTML = ZZ.esc(res.answer_md)
+    .replace(/^### (.+)$/gm, '<div style="font-weight:800;color:var(--blue);margin-top:8px">$1</div>')
+    .replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+    .replace(/\n/g, "<br/>");
+  document.getElementById("answerCard").classList.add("open");
+}
+
+syncHeaderInfo();
+</script>
+</body>
+</html>

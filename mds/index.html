@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>/zzsmartbook(mds) — Marp × StackEdit 마크다운슬라이드 스튜디오</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%237c3aed'/><text x='32' y='43' text-anchor='middle' fill='white' font-size='22' font-weight='900'>MDS</text></svg>" />
+<link rel="stylesheet" href="/shared/zz_styles.css" />
+<style>
+  .mds-split { display: grid; grid-template-columns: 0.96fr 1.16fr; gap: 14px; align-items: stretch; }
+  .mds-split.only-left { grid-template-columns: 1fr 0px; }
+  .mds-split.only-left .right-pane { display: none; }
+  .mds-split.only-right { grid-template-columns: 0px 1fr; }
+  .mds-split.only-right .left-pane { display: none; }
+  @media (max-width: 1120px) { .mds-split { grid-template-columns: 1fr; } }
+
+  .ed-toolbar { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .md-editor {
+    width: 100%; min-height: 465px; background: #050b18; color: #e2e8f0;
+    border: 1px solid var(--hairline); border-radius: 11px; padding: 12px 14px;
+    font-family: Consolas, 'D2Coding', monospace; font-size: 12.6px; line-height: 1.62;
+    outline: none; resize: vertical;
+  }
+  .md-editor:focus { border-color: var(--cyan); }
+
+  .sgrid { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 9px; }
+  .sbtn { padding: 4px 8px; font-size: 10.8px; border-radius: 7px; border: 1px solid var(--hairline); background: #081020; color: var(--text); cursor: pointer; font-weight: 800; }
+  .sbtn.active { background: #7c3aed; border-color: #c4b5fd; }
+
+  /* Real-time Marp 16:9 Canvas */
+  .mslide {
+    width: 100%; aspect-ratio: 16/9; border-radius: 15px; overflow: hidden;
+    box-shadow: 0 22px 62px rgba(0,0,0,0.72); display: flex; flex-direction: column;
+    position: relative; padding: 24px 30px 16px; transition: background .2s;
+  }
+  .mslide.th-dark { background: radial-gradient(circle at 86% 14%, rgba(34,211,238,0.17), transparent 50%), #0b1326; color: #f8fafc; --acc: #22d3ee; --gold: #fcd34d; --card: #14213d; }
+  .mslide.th-gaia { background: linear-gradient(135deg, #0c243b, #153e5e); color: #f8fafc; --acc: #38bdf8; --gold: #fde047; --card: rgba(255,255,255,0.09); }
+  .mslide.th-uncover { background: linear-gradient(135deg, #17102c, #2d1b4e); color: #f8fafc; --acc: #c084fc; --gold: #fcd34d; --card: rgba(255,255,255,0.08); }
+  .mslide.th-ivory { background: #faf8f4; color: #0f172a; --acc: #0284c7; --gold: #b45309; --card: #ffffff; }
+  .mslide .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 8px; background: var(--acc); }
+  .mslide h6 { margin: 0 0 4px; font-size: 10.5px; color: var(--acc); letter-spacing: 0.05em; text-transform: uppercase; font-weight: 800; }
+  .mslide h1 { margin: 6px 0 10px; font-size: clamp(20px, 2.5vw, 31px); font-weight: 900; line-height: 1.2; }
+  .mslide h2 { margin: 4px 0 9px; font-size: clamp(17px, 2.0vw, 24px); font-weight: 900; line-height: 1.22; }
+  .mslide blockquote { margin: 0 0 11px; padding: 8px 13px; border-left: 4px solid var(--acc); background: var(--card); border-radius: 8px; font-size: 12.6px; color: var(--gold); font-weight: 700; }
+  .mslide ul { margin: 4px 0; padding-left: 19px; font-size: 13px; line-height: 1.64; }
+  .mslide code { background: rgba(15,23,42,0.55); padding: 1px 5px; border-radius: 5px; color: var(--acc); font-family: Consolas, monospace; font-size: 11.8px; }
+  .mslide table { width: 100%; border-collapse: collapse; font-size: 11.3px; margin-top: 4px; }
+  .mslide th { background: var(--acc); color: #040711; padding: 6px 8px; text-align: left; font-weight: 900; }
+  .mslide td { padding: 6px 8px; border: 1px solid rgba(148,163,184,0.28); background: var(--card); }
+  .mslide-body { flex: 1; display: grid; gap: 18px; align-items: center; min-height: 0; overflow: hidden; }
+  .mslide-body.has-img { grid-template-columns: 1.15fr 0.85fr; }
+  .mslide-img { width: 100%; max-height: 295px; object-fit: contain; border-radius: 12px; border: 1.5px solid var(--acc); background: rgba(6,11,23,0.55); }
+  .mfoot { display: flex; justify-content: space-between; font-size: 10px; opacity: 0.72; margin-top: auto; padding-top: 7px; border-top: 1px solid rgba(148,163,184,0.2); }
+  .notes-bar { margin-top: 9px; background: #091224; border: 1px solid var(--hairline); border-left: 4px solid var(--gold); border-radius: 10px; padding: 9px 13px; font-size: 11.8px; color: var(--text-sub); }
+
+  #printMarp { display: none; }
+  @media print {
+    @page { size: 13.333in 7.5in; margin: 0; }
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    header, aside, footer, .ctrl-card, .mds-split, .qa-drawer { display: none !important; }
+    .zz-shell { display: block; } .zz-main { padding: 0; max-height: none; }
+    #printMarp { display: block !important; }
+    #printMarp .mslide { width: 100vw; height: 100vh; border-radius: 0; box-shadow: none; page-break-after: always; break-after: page; }
+  }
+</style>
+</head>
+<body>
+<header id="zzHeader"></header>
+<div class="zz-shell">
+  <aside id="zzSidebar" class="zz-sidebar"></aside>
+  <main class="zz-main">
+    <div class="card ctrl-card" style="padding:11px 14px">
+      <div class="card-head" style="margin-bottom:0">
+        <span>📝 /zzsmartbook(mds) — Marp × StackEdit 마크다운슬라이드 (단일 .md ➔ 20장 16:9 슬라이드)</span>
+        <div style="display:flex;gap:5px;flex-wrap:wrap">
+          <select id="marpTheme" class="inp" style="width:auto" onchange="renderSlide()">
+            <option value="th-dark" selected>Marp Dark Luxury</option>
+            <option value="th-gaia">Marp Gaia Deep</option>
+            <option value="th-uncover">Marp Uncover Violet</option>
+            <option value="th-ivory">Marp Editorial Ivory</option>
+          </select>
+          <button class="btn btn-sm" onclick="setMode('split')">🔀 StackEdit 분할</button>
+          <button class="btn btn-sm" onclick="setMode('left')">[ ⛶ 에디터 ]</button>
+          <button class="btn btn-sm" onclick="setMode('right')">[ ⛶ Marp 발표 ]</button>
+          <button class="btn btn-sm btn-gold" onclick="downloadMarpMd()">⬇ Marp .md 저장</button>
+          <button class="btn btn-sm btn-emerald" onclick="downloadMarpHtml()">⬇ 독립 HTML 덱</button>
+          <button class="btn btn-sm btn-primary" onclick="printAllMarp()">🖨️ 20장 16:9 PDF</button>
+          <button class="btn btn-sm" onclick="copyForStackEdit()">📋 StackEdit 복사</button>
+          <a class="btn btn-sm" href="https://stackedit.io/app" target="_blank" rel="noopener">↗ StackEdit</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="mds-split" id="mdsSplit">
+      <!-- LEFT: StackEdit-style Live Markdown Slide Editor -->
+      <section class="card left-pane" style="margin-bottom:0">
+        <div class="card-head" style="font-size:12.5px">
+          <span style="color:#c4b5fd">✍️ 좌측 · StackEdit 스타일 Marp 마크다운 에디터</span>
+          <span id="slideCntPill" class="pill cyan">20 slides</span>
+        </div>
+        <div class="ed-toolbar">
+          <button class="btn btn-sm" onclick="insSnippet('\n\n---\n\n## 새 슬라이드 제목\n\n> **핵심 결론** — 한 줄 메시지를 입력하세요.\n\n- 핵심 포인트 1\n- 핵심 포인트 2\n')">+ --- 슬라이드</button>
+          <button class="btn btn-sm" onclick="insSnippet('\n| 항목 | 현행 | 목표 |\n| --- | --- | --- |\n| 지표 1 | 40% | 88% |\n')">+ 표(Table)</button>
+          <button class="btn btn-sm" onclick="insSnippet('\n![bg right:42%](/assets/nb3_infog_hero_hanok.jpg)\n')">+ 3D 이미지</button>
+          <button class="btn btn-sm" onclick="insSnippet('\n![bg right:44% contain](/assets/chart_radar.png)\n')">+ 300-DPI 차트</button>
+          <button class="btn btn-sm" onclick="insSnippet('\n<!--\n[발표자 노트] 여기에 발표 멘트를 작성하세요.\n-->\n')">+ 발표자 노트</button>
+          <button class="btn btn-sm btn-emerald" onclick="rebuildFromSources()">🔄 소스에서 20장 Marp 재생성</button>
+        </div>
+        <textarea id="mdEditor" class="md-editor" spellcheck="false" oninput="parseAndRender()"></textarea>
+      </section>
+
+      <!-- RIGHT: Real-Time Marp 16:9 Slide Renderer -->
+      <section class="card right-pane" style="margin-bottom:0">
+        <div class="card-head" style="font-size:12.5px">
+          <span style="color:#67e8f9">📽️ 우측 · Marp 실시간 16:9 마크다운 슬라이드 프리뷰</span>
+          <div style="display:flex;gap:5px;align-items:center">
+            <button class="btn btn-sm" onclick="move(-1)">◀ 이전</button>
+            <span id="posBadge" style="font-size:12px;font-weight:800;min-width:56px;text-align:center">01 / 20</span>
+            <button class="btn btn-sm" onclick="move(1)">다음 ▶</button>
+            <button class="btn btn-sm btn-primary" onclick="goFullscreen()">[ ⛶ 전체화면 (F) ]</button>
+          </div>
+        </div>
+        <div class="sgrid" id="sgrid"></div>
+        <div id="stageBox">
+          <div class="mslide th-dark" id="marpCanvas"></div>
+        </div>
+        <div class="notes-bar" id="notesBar"></div>
+      </section>
+    </div>
+
+    <!-- Collapsible Source Q&A Helper -->
+    <details class="card qa-drawer" style="margin-top:14px">
+      <summary style="cursor:pointer;font-weight:800;color:#67e8f9">💬 마크다운 슬라이드 작성 보조 — /zzhumanprompt 근거 Q&amp;A &amp; SVG 마인드맵 열기</summary>
+      <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div>
+          <div style="display:flex;gap:6px;margin-bottom:8px">
+            <input id="qaInp" class="inp" placeholder="원문에서 슬라이드에 넣을 근거 질문 (Enter)" onkeydown="if(event.key==='Enter')askHelper()" />
+            <button class="btn btn-sm btn-primary" onclick="askHelper()">조회</button>
+          </div>
+          <div id="qaOut" style="background:#081020;border:1px solid var(--hairline);border-radius:9px;padding:10px;font-size:12px;max-height:220px;overflow:auto;color:var(--text-sub)">질문을 입력하면 원문 근거를 Marp 불릿으로 바로 복사할 수 있게 정리합니다.</div>
+        </div>
+        <div id="mmMini" style="background:#081020;border:1px solid var(--hairline);border-radius:9px;padding:8px;max-height:260px;overflow:auto"></div>
+      </div>
+    </details>
+
+    <section id="printMarp"></section>
+  </main>
+</div>
+<footer id="zzFooter"></footer>
+<script src="/shared/default_seed.js"></script>
+<script src="/shared/zz_core.js"></script>
+<script>
+const IMG_MAP = {
+  hero: "/assets/nb3_infog_hero_hanok.jpg",
+  cutaway: "/assets/nb3_infog_cutaway_hanok.jpg",
+  night: "/assets/nb3_slide_night_lantern.jpg",
+  global: "/assets/nb3_slide_global_heritage.jpg",
+  strategy: "/assets/nb3_slide_strategy_blueprint.jpg",
+};
+const CHART_MAP = {
+  donut: "/assets/chart_donut.png",
+  waterfall: "/assets/chart_waterfall.png",
+  radar: "/assets/chart_radar.png",
+  funnel: "/assets/chart_funnel.png",
+  night_curve: "/assets/chart_night_curve.png",
+  risk_quad: "/assets/chart_risk_quad.png",
+  scurve: "/assets/chart_scurve.png",
+};
+
+let SLIDES = [];
+let IDX = 0;
+
+function generateMarpMdFromPack(pack) {
+  const lines = [
+    "---",
+    "marp: true",
+    "theme: default",
+    "paginate: true",
+    "size: 16:9",
+    `title: ${pack.topic}`,
+    "backgroundColor: #0B1326",
+    "color: #F8FAFC",
+    "---",
+  ];
+  (pack.slides || []).forEach((sl, idx) => {
+    if (idx > 0) lines.push("\n---\n");
+    const no = sl.no || (idx + 1);
+    lines.push(`###### SLIDE ${String(no).padStart(2, "0")} / ${pack.slides.length} · ${sl.archetype || sl.layout || "Marp Slide"}`);
+    lines.push((no === 1 ? "# " : "## ") + (sl.title || ""));
+    lines.push("");
+    lines.push(`> **핵심 결론** — ${sl.keyMessage || ""}`);
+    lines.push("");
+    if (sl.chart_key && CHART_MAP[sl.chart_key]) {
+      lines.push(`![bg right:44% contain](${CHART_MAP[sl.chart_key]})`);
+      lines.push("");
+    } else if (sl.image_key && IMG_MAP[sl.image_key]) {
+      lines.push(`![bg right:42%](${IMG_MAP[sl.image_key]})`);
+      lines.push("");
+    }
+    const rows = sl.tableRows || sl.matrixRows;
+    if (rows && rows.length) {
+      lines.push("| " + rows[0].join(" | ") + " |");
+      lines.push("| " + rows[0].map(() => "---").join(" | ") + " |");
+      rows.slice(1).forEach((r) => lines.push("| " + r.join(" | ") + " |"));
+      lines.push("");
+    } else {
+      (sl.bullets || []).forEach((b) => lines.push("- " + b));
+      lines.push("");
+    }
+    lines.push(`<!--\n[발표자 노트 Slide ${String(no).padStart(2, "0")}] ${sl.speakerNotes || sl.keyMessage || ""}\n-->`);
+  });
+  return lines.join("\n");
+}
+
+function parseMarpSlides(md) {
+  const body = String(md || "").replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "");
+  return body.split(/\r?\n---\r?\n/).map((s) => s.trim()).filter(Boolean);
+}
+
+function renderMarpSlide(raw, i, total) {
+  let note = "";
+  let clean = raw.replace(/<!--([\s\S]*?)-->/g, (_, inner) => {
+    if (!inner.trim().startsWith("_")) note += inner.trim() + " ";
+    return "";
+  });
+  let imgUrl = "";
+  clean = clean.replace(/!\[[^\]]*\]\(([^)]+)\)/g, (_, u) => { imgUrl = u.trim(); return ""; });
+  const lines = clean.split(/\r?\n/);
+  let html = "", inUl = false, tbl = [];
+  const flushUl = () => { if (inUl) { html += "</ul>"; inUl = false; } };
+  const flushTbl = () => {
+    if (!tbl.length) return;
+    const rows = tbl.filter((r) => !/^\|?[\s:-]+\|/.test(r.trim()));
+    if (rows.length) {
+      const cells = (r) => r.replace(/^\||\|$/g, "").split("|").map((x) => x.trim());
+      html += "<table><thead><tr>" + cells(rows[0]).map((c) => `<th>${ZZ.esc(c)}</th>`).join("") + "</tr></thead><tbody>" +
+        rows.slice(1).map((r) => "<tr>" + cells(r).map((c) => `<td>${ZZ.esc(c)}</td>`).join("") + "</tr>").join("") + "</tbody></table>";
+    }
+    tbl = [];
+  };
+  const inline = (s) => ZZ.esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  for (const l of lines) {
+    const t = l.trim();
+    if (t.startsWith("|")) { flushUl(); tbl.push(t); continue; } else flushTbl();
+    if (!t) { flushUl(); continue; }
+    if (t.startsWith("###### ")) { flushUl(); html += `<h6>${inline(t.slice(7))}</h6>`; }
+    else if (t.startsWith("## ")) { flushUl(); html += `<h2>${inline(t.slice(3))}</h2>`; }
+    else if (t.startsWith("# ")) { flushUl(); html += `<h1>${inline(t.slice(2))}</h1>`; }
+    else if (t.startsWith("> ")) { flushUl(); html += `<blockquote>${inline(t.slice(2))}</blockquote>`; }
+    else if (t.startsWith("- ") || t.startsWith("* ")) { if (!inUl) { html += "<ul>"; inUl = true; } html += `<li>${inline(t.slice(2))}</li>`; }
+    else { flushUl(); html += `<p style="margin:4px 0">${inline(t)}</p>`; }
+  }
+  flushUl(); flushTbl();
+  const bodyHtml = imgUrl
+    ? `<div class="mslide-body has-img"><div>${html}</div><div><img class="mslide-img" src="${ZZ.esc(imgUrl)}" alt="Marp Visual"/></div></div>`
+    : `<div class="mslide-body"><div>${html}</div></div>`;
+  return {
+    html: `<div class="rail"></div>${bodyHtml}<div class="mfoot"><span>/zzsmartbook(mds) · Marp × StackEdit Markdown Slide</span><span>${String(i + 1).padStart(2, "0")} / ${total}</span></div>`,
+    note: note.trim(),
+  };
+}
+
+function parseAndRender() {
+  SLIDES = parseMarpSlides(document.getElementById("mdEditor").value);
+  if (!SLIDES.length) SLIDES = ["## 빈 슬라이드\n\n- 왼쪽 에디터에 마크다운을 입력하세요."];
+  IDX = Math.min(IDX, SLIDES.length - 1);
+  document.getElementById("slideCntPill").textContent = `${SLIDES.length} slides`;
+  renderSlide();
+}
+
+function renderSlide() {
+  const th = document.getElementById("marpTheme").value;
+  const r = renderMarpSlide(SLIDES[IDX], IDX, SLIDES.length);
+  const c = document.getElementById("marpCanvas");
+  c.className = "mslide " + th;
+  c.innerHTML = r.html;
+  document.getElementById("posBadge").textContent = `${String(IDX + 1).padStart(2, "0")} / ${SLIDES.length}`;
+  document.getElementById("notesBar").innerHTML = `<b style="color:#fcd34d">🎙️ 발표자 노트 (<!-- comment -->)</b><br/>${ZZ.esc(r.note || "노트 없음 — 에디터에서 <!-- 메모 --> 형식으로 추가하세요.")}`;
+  document.getElementById("sgrid").innerHTML = SLIDES.map((_, i) => `<button type="button" class="sbtn ${i === IDX ? "active" : ""}" onclick="IDX=${i};renderSlide()">S${String(i + 1).padStart(2, "0")}</button>`).join("");
+}
+
+function move(d) { IDX = Math.max(0, Math.min(SLIDES.length - 1, IDX + d)); renderSlide(); }
+function setMode(m) {
+  const el = document.getElementById("mdsSplit");
+  el.className = "mds-split" + (m === "left" ? " only-left" : (m === "right" ? " only-right" : ""));
+}
+function insSnippet(txt) {
+  const ed = document.getElementById("mdEditor");
+  const p = ed.selectionStart || ed.value.length;
+  ed.value = ed.value.slice(0, p) + txt + ed.value.slice(p);
+  parseAndRender();
+  ZZ.toast("마크다운 슬라이드 스니펫을 삽입했습니다.");
+}
+function goFullscreen() {
+  const box = document.getElementById("marpCanvas");
+  if (document.fullscreenElement) document.exitFullscreen();
+  else if (box.requestFullscreen) box.requestFullscreen().catch(() => setMode("right"));
+}
+function downloadMarpMd() {
+  const st = ZZ.loadState();
+  ZZ.downloadText(`${st.topic.slice(0, 24)}_marp_20slides.md`, document.getElementById("mdEditor").value, "text/markdown;charset=utf-8");
+  ZZ.toast("Marp 호환 20장 마크다운(.md) 다운로드 완료!");
+}
+function copyForStackEdit() {
+  if (navigator.clipboard) navigator.clipboard.writeText(document.getElementById("mdEditor").value).catch(() => {});
+  ZZ.toast("StackEdit·Marp용 전체 마크다운을 클립보드에 복사했습니다!");
+}
+function printAllMarp() {
+  const th = document.getElementById("marpTheme").value;
+  document.getElementById("printMarp").innerHTML = SLIDES.map((s, i) => `<section class="mslide ${th}">${renderMarpSlide(s, i, SLIDES.length).html}</section>`).join("");
+  setTimeout(() => window.print(), 140);
+}
+function downloadMarpHtml() {
+  const st = ZZ.loadState();
+  const th = document.getElementById("marpTheme").value;
+  const all = SLIDES.map((s, i) => `<section class="mslide ${th}" style="margin:0 auto 24px;max-width:1100px">${renderMarpSlide(s, i, SLIDES.length).html}</section>`).join("");
+  const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><title>${ZZ.esc(st.topic)} — Marp HTML</title><style>body{margin:0;padding:24px;background:#040711;font-family:'Malgun Gothic',sans-serif;color:#f8fafc}.mslide{aspect-ratio:16/9;border-radius:14px;padding:28px 34px;background:#0b1326;display:flex;flex-direction:column;position:relative;overflow:hidden}.mslide h6{color:#22d3ee;margin:0 0 6px}.mslide blockquote{background:#14213d;border-left:4px solid #22d3ee;padding:10px 14px;color:#fcd34d}.mslide table{width:100%;border-collapse:collapse}.mslide th{background:#22d3ee;color:#040711;padding:6px}.mslide td{border:1px solid #334155;padding:6px}.mfoot{margin-top:auto;display:flex;justify-content:space-between;font-size:11px;opacity:.7}</style></head><body>${all}</body></html>`;
+  ZZ.downloadText(`${st.topic.slice(0, 24)}_marp_slides.html`, html, "text/html;charset=utf-8");
+  ZZ.toast("독립 Marp HTML 슬라이드 다운로드 완료!");
+}
+function askHelper() {
+  const q = document.getElementById("qaInp").value.trim();
+  if (!q) return;
+  const res = ZZ.answerQuestion(q, ["/HUMAN", "KILLCRITIC"], ZZ.loadState());
+  document.getElementById("qaOut").innerHTML = ZZ.esc(res.answer_md).replace(/\n/g, "<br/>");
+}
+function rebuildFromSources() {
+  const pack = ZZ.extractLivePack(ZZ.loadState());
+  document.getElementById("mdEditor").value = generateMarpMdFromPack(pack);
+  document.getElementById("mmMini").innerHTML = pack.mindmap_svg || "";
+  IDX = 0;
+  parseAndRender();
+}
+
+window.addEventListener("keydown", (e) => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (e.key === "ArrowRight") move(1);
+  else if (e.key === "ArrowLeft") move(-1);
+  else if (e.key === "f" || e.key === "F") goFullscreen();
+});
+
+ZZ.mountHeader("mds", rebuildFromSources);
+ZZ.mountSourceSidebar("zzSidebar", rebuildFromSources);
+ZZ.mountFooter();
+rebuildFromSources();
+</script>
+</body>
+</html>
